@@ -88,6 +88,14 @@ models/bert-fake-job/ (saved DistilBERT model weights, config, and tokenizer) an
 
 The transformer model (distilbert-base-uncased) is fine-tuned on train.csv (using 3 epochs, batch size 16, with validation monitoring on val.csv), and evaluated once against the unseen test.csv. Metrics are reported for both all test rows and unseen holdouts (unseen_holdout).
 
+**Test Set Performance (DistilBERT)**
+| Split | Precision | Recall | F1 | PR-AUC | ROC-AUC | Accuracy |
+|---|---|---|---|---|---|---|
+| **All Rows (2,640)** | 0.8718 | 0.7969 | 0.8327 | 0.8884 | 0.9799 | 0.9845 |
+| **Unseen Holdout (2,300)** | 0.8295 | 0.7374 | 0.7807 | 0.8452 | 0.9724 | 0.9822 |
+
+
+
 **Use for Explainability**
 
 ```python
