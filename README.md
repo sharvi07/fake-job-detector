@@ -25,7 +25,7 @@ Other models must be compared against these numbers on the same `test.csv`.
 |---|---|---|
 | 1 | Data + Baseline | `01_eda`, `02_baseline` |
 | 2 | Features + XGBoost | |
-| 3 | BERT + Explainability | |
+| 3 | BERT + Explainability |**`05_bert_evaluation.ipynb`** |
 | 4 | App + Integration + Report | |
 
 ## Known limitations
@@ -65,7 +65,53 @@ result = predict(posting_text)   # {"label": "fraud"|"real", "prob": 0.87, "reas
 - `prob` is not calibrated (fraud is up-weighted during training); treat it as a score, not a true probability.
 - Identical posting text appears in more than one split, which inflates scores; see `test_unseen_text`.
 
-- ## App + Integration (Person 4)
+## BERT + Explainability (Person 3)
+
+**Code & Notebooks**
+- `notebooks/05_bert_evaluation.ipynb`: Complete self-contained notebook covering DistilBERT fine-tuning on GPU, test set evaluation across splits, and LIME-based token-level explainability analysis.
+- `src/model_bert.py`: Core logic for fine-tuning (`fine_tune_bert`) using Hugging Face transformers.
+- `src/evaluate_bert.py` & `src/explainability.py`: Evaluation scripts and LIME wrapper (`FakeJobExplainer`, `FakeJobPredictor`) for local instance attribution.
+
+**Train / Evaluate** (from Google Colab or repo root with GPU)
+```bash
+pip install -r requirements_person3.txt.txt
+pip install lime
+# Or run/inspect interactively via Jupyter:
+jupyter notebook notebooks/05_bert_evaluation.ipynb
+```
+
+**Outputs**
+ 
+models/bert-fake-job/ (saved DistilBERT model weights, config, and tokenizer) and reports/ (bert_metrics.json).
+
+**Protocol**
+
+The transformer model (distilbert-base-uncased) is fine-tuned on train.csv (using 3 epochs, batch size 16, with validation monitoring on val.csv), and evaluated once against the unseen test.csv. Metrics are reported for both all test rows and unseen holdouts (unseen_holdout).
+
+**Use for Explainability**
+
+```python
+from importlib import import_module
+
+explainability = import_module("explainability")
+FakeJobExplainer = explainability.FakeJobExplainer
+FakeJobPredictor = explainability.FakeJobPredictor
+
+predictor = FakeJobPredictor(str(MODEL_DIR))
+explainer = FakeJobExplainer(predictor)
+explanation = explainer.explain(posting_text, num_features=10)
+display(explanation.as_list(label=1))
+```
+**Known limitations**
+
+ - Compute Intensity: Fine-tuning transformer models and calculating LIME attributions is resource-heavy and slow on CPUs; GPU acceleration (e.g., Google Colab T4) is required for practical training times.
+
+ - Token Shortcut Bias: Transformers can pick up spurious high-frequency formatting or template phrases from older dataset artifacts rather than deep semantic patterns.
+
+ - Local Attribution Scope: LIME provides local instance-level word attributions for a single prediction and does not serve as global causal evidence.
+
+ 
+## App + Integration (Person 4)
 
 **Code**
 - `app/app.py`: Streamlit app. Accepts pasted text or an uploaded PDF/DOCX, shows the fraud probability, a verdict, and the rule-based signals. Optional BERT + LIME explanation (sidebar checkbox).
