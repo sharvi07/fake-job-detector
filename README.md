@@ -124,14 +124,12 @@ display(explanation.as_list(label=1))
 **Code**
 - `app/app.py`: Streamlit app. Accepts pasted text or an uploaded PDF/DOCX, shows the fraud probability, a verdict, and the rule-based signals. Optional BERT + LIME explanation (sidebar checkbox).
 - `src/extract.py`: reads text from PDF (pdfplumber) and DOCX (python-docx).
-- `test_cases/`: test postings (`.txt` and `full_postings/*.docx/pdf`) and ``results.md`.
+- `test_cases/`: test postings (`.txt` and `full_postings/*.docx`), `results.xlsx` and `results.md`.
 - `docs/screenshots/`: app screenshots used in the report.
 
-**Model files** (Google Drive, not in GitHub). Put them in `models/`:
-- `xgboot_model.json`, `tfidf_vectorizer.pkl`, `meta.json` (XGBoost, TF-IDF vectorizer, feature order and threshold)
-
-
-**Run** 
+**Model files** 
+- `xgb_model.json`, `vectorizer.pkl`, `meta.json` (XGBoost, TF-IDF vectorizer, feature order and threshold)
+- `bert-fake-job/` (fine-tuned DistilBERT; optional, needed only for the BERT + LIME explanation)
 
 ```
 pip install -r requirements.txt
@@ -146,4 +144,4 @@ streamlit run app/app.py
 - A polished scam with little aggressive wording can get a very low model score (3% to 6% in our tests). The hybrid rule catches it only when enough signals fire.
 - Rule signals are keyword-based and do not understand negation, for example "we never ask for bank details" still triggers the personal-information signal.
 - Pasted or uploaded text has no structured fields (company profile, logo), which weakens the model.
-- LIME on BERT is slow on a CPU.
+- LIME on BERT is slow on a CPU, so the app uses a reduced number of samples and the word weights are approximate.
